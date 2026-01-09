@@ -1,11 +1,6 @@
 package main
 
-import (
-	"github.com/traefik/genconf/dynamic"
-	"github.com/traefik/genconf/dynamic/tls")
-
-func main() {
-	plugin.Serve(&plugin.ServeConfig{
-		Provider: &ACMEProxyProvider{},
-	})
-}
+// For Traefik plugins built as shared libraries, the main function
+// is typically not used. Traefik loads the plugin and calls the
+// exported functions (CreateConfig, New) directly.
+// This file is kept for compatibility but may not be executed.

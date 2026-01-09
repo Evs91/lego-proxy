@@ -16,6 +16,7 @@ import (
 	"github.com/go-acme/lego/v4/certificate"
 	legochallenge "github.com/go-acme/lego/v4/challenge"
 	"github.com/traefik/genconf/dynamic"
+	traefiktls "github.com/traefik/genconf/dynamic/tls"
 	
 	"github.com/evs91/lego-proxy/internal/acme"
 	"github.com/evs91/lego-proxy/internal/challenge"
@@ -44,13 +45,14 @@ func CreateConfig() *Config {
 		Proxy: ProxyPluginConfig{
 			Port: 8080,
 		},
+		EAB: EABPluginConfig{},
 		Certificates: []CertificatePluginConfig{},
 		Challenges: ChallengesPluginConfig{},
 	}
 }
 
 // New creates a new ACMEProxyProvider plugin
-func New(ctx context.Context, pluginConfig *Config, name string) (plugin.Provider, error) {
+func New(ctx context.Context, pluginConfig *Config, name string) (Provider, error) {
 	// Convert plugin config to internal config format
 	cfg := convertPluginConfigToConfig(pluginConfig)
 	
@@ -110,7 +112,7 @@ func (p *ACMEProxyProvider) Provide(cfgChan chan<- json.Marshaler) error {
 	// Send initial configuration
 	cfg := p.buildDynamicConfig()
 	if cfg != nil {
-		cfgChan <- cfg
+		cfgChan <- dynamic.JSONPayload{Configuration: cfg}
 	}
 
 	for {
@@ -124,7 +126,7 @@ func (p *ACMEProxyProvider) Provide(cfgChan chan<- json.Marshaler) error {
 			}
 			cfg := p.buildDynamicConfig()
 			if cfg != nil {
-				cfgChan <- cfg
+				cfgChan <- dynamic.JSONPayload{Configuration: cfg}
 			}
 		}
 	}
@@ -280,24 +282,13 @@ func (p *ACMEProxyProvider) buildDynamicConfig() *dynamic.Configuration {
 	}
 
 	// Build certificate stores for Traefik
-	stores := make(map[string]*dynamic.TLSStore)
+	stores := make(map[string]traefiktls.Store)
 	storeName := "acme-proxy-store"
 	
-	certs := make([]*tls.Certificate, 0, len(p.certStore))
-	seenCerts := make(map[string]bool)
-	
-	for domain, cert := range p.certStore {
-		certKey := fmt.Sprintf("%x", cert.Leaf.SerialNumber)
-		if !seenCerts[certKey] {
-			certs = append(certs, cert)
-			seenCerts[certKey] = true
-		}
-	}
-
-	stores[storeName] = &dynamic.TLSStore{
-		DefaultCertificate: &dynamic.Certificate{
-			// Traefik will use certificates from the store
-		},
+	// For now, create an empty store
+	// Certificates will be provided via the Certificates field
+	stores[storeName] = traefiktls.Store{
+		DefaultCertificate: nil,
 	}
 
 	return &dynamic.Configuration{
