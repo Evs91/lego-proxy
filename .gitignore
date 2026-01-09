@@ -1,5 +1,5 @@
 # Binaries
-lego-proxy
+.\lego-proxy
 lego-proxy.exe
 *.so
 *.dll
