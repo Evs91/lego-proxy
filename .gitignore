@@ -1,0 +1,46 @@
+# Binaries
+lego-proxy
+lego-proxy.exe
+*.so
+*.dll
+*.exe
+
+# Data directories
+data/
+*.json
+*.crt
+*.key
+*.pem
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+dist/
+build/
+*.tar.gz
+*.zip
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+
+
+config/config.yaml

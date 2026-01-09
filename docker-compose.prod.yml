@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # Certificate generator service
+  cert-generator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lego-proxy-prod
+    restart: "no"  # Run once to generate certificates, or use cron for renewal
+    volumes:
+      - ./config:/app/config:ro
+      - ./data/certificates:/app/data/certificates
+    environment:
+      - ACME_EAB_KID=${ACME_EAB_KID}
+      - ACME_EAB_HMAC=${ACME_EAB_HMAC}
+    networks:
+      - traefik-network
+    command: ["-config", "/app/config/config.yaml"]
+    profiles:
+      - cert-gen  # Only run when explicitly requested
+
+  # Traefik reverse proxy
+  traefik:
+    image: traefik:v3
+    container_name: traefik-prod
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      # Dashboard disabled in production or use secure access
+      # - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./data/certificates:/data/certificates:ro
+      - ./docker/traefik-prod.yml:/etc/traefik/traefik.yml:ro
+    environment:
+      - TRAEFIK_LOG_LEVEL=INFO
+    networks:
+      - traefik-network
+    labels:
+      - "traefik.enable=true"
+      # Dashboard with IP whitelist (production)
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.yourdomain.com`)"
+      - "traefik.http.routers.dashboard.entrypoints=websecure"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.tls=true"
+      - "traefik.http.routers.dashboard.tls.certresolver=file"
+      - "traefik.http.routers.dashboard.middlewares=auth,ipwhitelist"
+      - "traefik.http.middlewares.auth.basicauth.users=admin:$$apr1$$H6uskkkW$$IgXLP6ewTrSuBkTrqE8wj/"
+      - "traefik.http.middlewares.ipwhitelist.ipwhitelist.sourcerange=${TRAEFIK_DASHBOARD_IPS:-127.0.0.1/32,10.0.0.0/8}"
+    command:
+      - --configfile=/etc/traefik/traefik.yml
+      - --log.level=INFO
+      - --api.dashboard=true
+      - --api.insecure=false
+
+networks:
+  traefik-network:
+    driver: bridge

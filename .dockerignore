@@ -1,0 +1,36 @@
+# Git
+.git
+.gitignore
+
+# Build artifacts
+lego-proxy
+*.so
+*.exe
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Data directories
+data/
+*.json
+*.crt
+*.key
+
+# Docker
+docker-compose*.yml
+Dockerfile
+.dockerignore
+
+# Documentation
+*.md
+!README.md
+
+# CI/CD
+.github
+
+# Environment
+.env
+.env.local
