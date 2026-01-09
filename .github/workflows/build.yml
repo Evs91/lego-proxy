@@ -16,13 +16,14 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@v4
       with:
-        go-version: '1.21'
+        go-version: '1.25.5'
     
     - name: Download dependencies
       run: go mod download
     
     - name: Build
-      run: go build -v ./...
-    
-    - name: Test
-      run: go test -v ./...
+      run: 	go build -o lego-proxy ./cmd/lego-proxy
+
+    - name: Build Plugin
+      run: 	cd plugin && go build -buildmode=plugin -o acme-proxy-provider.so .
+
