@@ -1,0 +1,10 @@
+displayName: ACME Proxy EAB Plugin
+type: provider
+iconPath: .assets/icon.png
+
+import: github.com/evs91/lego-proxy
+
+summary: 'Plugin to proxy ACME requests over a HTTP/HTTPS proxy for airgapped environments'
+
+testData:
+  pollInterval: 5s
